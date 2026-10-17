@@ -313,6 +313,136 @@
   }
   .trust-pill svg{ width:12px; height:12px; color:var(--orange); }
 
+  /* trusted-by logos strip — single-row infinite marquee */
+  .trusted-by{
+    margin: 48px 0 24px;
+    text-align: center;
+  }
+  .trusted-by-label{
+    display: none;
+  }
+
+  .marquee{
+    overflow: hidden;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 6%, #000 16%, #000 84%, rgba(0,0,0,.35) 94%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 6%, #000 16%, #000 84%, rgba(0,0,0,.35) 94%, transparent 100%);
+  }
+  .marquee-track{
+    display: flex;
+    align-items: center;
+    width: max-content;
+    animation: marquee 30s linear infinite;
+    will-change: transform;
+  }
+  .marquee:hover .marquee-track{
+    animation-play-state: paused;
+  }
+  @keyframes marquee{
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  .trusted-by-logo{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin-right: 48px;
+    line-height: 0;
+    flex: 0 0 auto;
+    height: 56px;
+    opacity: .9;
+    transition: opacity .25s var(--ease-out), transform .25s var(--ease-spring);
+  }
+  .trusted-by-logo:last-child{ margin-right: 48px; } /* keep spacing symmetric across loop boundary */
+  .trusted-by-logo img{
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    display: block;
+  }
+  .trusted-by-logo:hover{
+    opacity: 1;
+    transform: scale(1.06);
+  }
+
+  @media (max-width:420px){
+    .trusted-by{ margin-top: 32px; }
+    .trusted-by-logo{ height: 44px; margin-right: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .marquee-track{ animation: none; }
+    .marquee{ -webkit-mask-image: none; mask-image: none; }
+  }
+
+  /* instalment-payment notice (budget screens) */
+  .instalment-note{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 400px;
+    margin: 16px auto 4px;
+    padding: 10px 14px;
+    background: var(--green-soft);
+    border: 1px solid #c9e8d4;
+    border-left: 3px solid var(--green);
+    border-radius: 12px;
+    font-size: .85rem;
+    color: var(--ink-1);
+    box-shadow: var(--shadow-sm);
+    line-height: 1.4;
+  }
+  .instalment-note svg{ width: 18px; height: 18px; color: var(--green); flex: 0 0 auto; }
+  .instalment-note b{ color: var(--green); font-weight: 700; }
+
+  /* warranty & after-sales support block (landing footer + review) */
+  .warranty-block{
+    margin: 22px auto 0;
+    padding: 14px 16px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .warranty-block .wb-title{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-head);
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: -.005em;
+    color: var(--ink-1);
+    margin: 0 0 8px;
+    text-align: center;
+  }
+  .warranty-block .wb-title svg{ width: 16px; height: 16px; color: var(--orange); }
+  .warranty-block .wb-items{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .warranty-block .wb-items li{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .warranty-block .wb-items li svg{ width: 12px; height: 12px; color: var(--green); flex: 0 0 auto; }
+
   /* fields */
   .field{ margin-bottom:24px; }
   .field:last-child{ margin-bottom:0; }
@@ -589,6 +719,7 @@
     display:flex;
     gap:12px;
     z-index:10;
+    transition: gap .3s var(--ease-out);
   }
   .btn{
     border:none;
@@ -854,13 +985,24 @@
      ========================================================= */
   var LANDING = {
     id: "landing",
-    headline: 'You’re a few steps away from <em>complete power freedom</em>',
+    headline: 'Get solar that <em>actually fits your life</em>',
     sub: "Answer a few quick questions and we'll match you to the exact solution. Free, no obligation.",
     trust: [
       { icon:"shield", text:"No spam, ever" },
       { icon:"clock", text:"Takes ~2 minutes" },
       { icon:"star", text:"4.9/5 from 2,000+ homes" }
     ],
+    trustedBy: {
+      featured: [
+        { src:"assets/trustedby-scmcapital.png", alt:"SCM Capital" },
+        { src:"assets/trustedby-gtbank.png",     alt:"GTBank" }
+      ],
+      secondary: [
+        { src:"assets/trustedby-tqesl.png",  alt:"TQESL" },
+        { src:"assets/trustedby-lamata.png", alt:"LAMATA" },
+        { src:"assets/trustedby-btl.png",    alt:"BTL" }
+      ]
+    },
     fields: [
       { name:"firstName", label:"First name", type:"text", required:true, placeholder:"e.g. Daniel", autocomplete:"given-name" },
       { name:"email", label:"Email address", type:"email", required:true, placeholder:"you@email.com", validate:"email", autocomplete:"email" },
@@ -885,18 +1027,36 @@
       { name:"nepaHours", label:"Hours of grid power per week?", type:"slider", min:0, max:168, step:1, unit:"hrs", default:24 },
       { name:"fuelSpend", label:"Monthly generator fuel spend?", type:"radio", options:["₦0 – 10k","₦10k – 30k","₦30k – 60k","₦60k – 100k","₦100k+"] }
     ]},
-    { qhead:"The moment it's<br>hurt the most.", qsub:"We want to make sure it never happens again.", fields:[
+    { qhead:"The moment it<br>hurt the most.", qsub:"We want to make sure it never happens again.", fields:[
       { name:"failCount", label:"How often has your generator failed you at the worst moment in 6 months?", type:"radio", options:["Never","1–2 times","3–5 times","Too many to count"] },
       { name:"worstMoment", label:"What's the one thing an outage has cost you?", type:"radio", options:["Spoiled food/medicines","Uncomfortable sleep","Missed work/deadlines","Embarrassment during event","Nothing major yet"] }
     ]},
     { qhead:"What are you actually<br>trying to power?", qsub:"Tick everything that runs in your home.", fields:[
       { name:"appliances", label:"Select everything you run at home", type:"checkbox", options:[
         "Air conditioner(s)","Refrigerator / freezer","Washing machine","Water pump",
-        "TV / home theatre","Electric iron","Phone & laptop charging","Home office / PC setup","Baby equipment"
+        "TV / home theatre","Microwave","Electric iron","Phone & laptop charging","Home office / PC setup","Baby equipment"
       ]},
       { name:"acUnits", label:"If you use AC, how many units?", type:"select", required:false, options:[
         {v:"0", t:"None"}, {v:"1", t:"1 unit"}, {v:"2", t:"2 units"}, {v:"3", t:"3 units"}, {v:"4+", t:"4+ units"}
       ]}
+    ]},
+    { qhead:"Quick AC &<br>iron check.", qsub:"Helps us size your system accurately.",
+      condition: function(ans){
+        var apps = ans.appliances || [];
+        return apps.indexOf("Air conditioner(s)") > -1 || apps.indexOf("Electric iron") > -1;
+      },
+      dynamic: function(ans){
+        var apps = ans.appliances || [];
+        var hasAC = apps.indexOf("Air conditioner(s)") > -1;
+        var hasIron = apps.indexOf("Electric iron") > -1;
+        if (hasAC && hasIron) return { qhead:"Quick AC &<br>iron check.", qsub:"Helps us size your system accurately." };
+        if (hasAC) return { qhead:"Quick AC<br>check.", qsub:"Helps us size your system for your AC." };
+        return { qhead:"Quick iron<br>check.", qsub:"Helps us size your system for your iron." };
+      },
+      fields:[
+      { name:"acType", label:"What type of AC do you use?", type:"radio", condition: function(ans){ return (ans.appliances||[]).indexOf("Air conditioner(s)") > -1; }, options:["Non-inverter AC","Inverter AC","I don't have AC"] },
+      { name:"acSize", label:"AC size (per unit)?", type:"radio", condition: function(ans){ return (ans.appliances||[]).indexOf("Air conditioner(s)") > -1; }, options:["1hp","1.5hp","2hp","2.5hp","3hp"] },
+      { name:"ironType", label:"What type of electric iron do you use?", type:"radio", condition: function(ans){ return (ans.appliances||[]).indexOf("Electric iron") > -1; }, options:["Inverter iron","Non-inverter iron","I don't use an iron"] }
     ]},
     { qhead:"How much power do you<br>actually need?", qsub:"Be realistic — we'll right-size the system.", fields:[
       { name:"hoursNeeded", label:"Hours a day you realistically need power?", type:"radio", options:["6–8 hrs","12 hrs","18 hrs","24/7 — I can't afford another blackout"] }
@@ -905,8 +1065,11 @@
       { name:"exploredBefore", label:"Have you looked into solar before?", type:"radio", options:["Yes, but it was too expensive","Yes, but I didn't trust the installer","No, this is my first time","Yes, I already have a quote"] },
       { name:"timeline", label:"How soon do you want this solved?", type:"radio", options:["This week","This month","1–3 months","Just researching"] }
     ]},
-    { qhead:"Last one — budget comfort zone.", qsub:"No judgement. We'll find something that fits.", fields:[
-      { name:"budget", label:"What's your rough budget range?", type:"radio", options:["Under ₦500k","₦500k – 1.5m","₦1.5m – 3m","₦3m+","Not sure — show me what fits"] }
+    { qhead:"Last one — personal budget.", qsub:"No judgement. We'll find something that fits.", note:{ type:"instalment" }, fields:[
+      { name:"budget", label:"What's your personal budget?", type:"radio", options:["Under ₦500k","₦500k – 1.5m","₦1.5m – 3m","₦3m+","Not sure — show me what fits"] }
+    ]},
+    { qhead:"How would you prefer to pay?", qsub:"Lease-to-own lets you spread the cost over 3, 6 or 12 months.", note:{ type:"instalment" }, fields:[
+      { name:"paymentPreference", label:"Full payment or lease to own (installments)?", type:"radio", options:["Full payment","Lease to own (installments)"] }
     ]}
   ];
 
@@ -938,10 +1101,14 @@
     ]},
     { qhead:"Current setup and urgency.", qsub:"So we know what we're replacing or adding to.", fields:[
       { name:"currentBackup", label:"What's your current backup solution?", type:"radio", options:["Generator only","Inverter + battery","Nothing","Already have partial solar"] },
+      { name:"exploredBefore", label:"Have you looked into solar solutions before?", type:"radio", options:["Yes, but it was too expensive","Yes, but I didn't trust the installer","No, this is my first time","Yes, I already have a quote"] },
       { name:"timeline", label:"How soon do you need this in place?", type:"radio", options:["This week","This month","1–3 months","Just researching"] }
     ]},
-    { qhead:"Budget comfort zone.", qsub:"We'll match a system that pays for itself fast.", fields:[
+    { qhead:"Budget comfort zone.", qsub:"We'll match a system that pays for itself fast.", note:{ type:"instalment" }, fields:[
       { name:"budget", label:"Rough budget range for a business system?", type:"radio", options:["Under ₦1.5m","₦1.5m – 4m","₦4m – 10m","₦10m+","Not sure — show me what fits"] }
+    ]},
+    { qhead:"How would you prefer to pay?", qsub:"Lease-to-own lets you spread the cost over 3, 6 or 12 months.", note:{ type:"instalment" }, fields:[
+      { name:"paymentPreference", label:"Full payment or lease to own (installments)?", type:"radio", options:["Full payment","Lease to own (installments)"] }
     ]}
   ];
 
@@ -965,6 +1132,9 @@
     ]},
     { qhead:"One more thing.", qsub:"Co-branded growth opportunity.", fields:[
       { name:"coBranding", label:"Open to co-branded marketing (leads sent directly to you)?", type:"radio", options:["Yes","No"] }
+    ]},
+    { qhead:"Last one — about your clients.", qsub:"Helps us tailor the right offer for your customers.", fields:[
+      { name:"customerPaymentPref", label:"What's the most preferred option by your customers?", type:"radio", options:["Full payment","Lease to own (installments)","Mixed — about 50/50","Not sure"] }
     ]}
   ];
 
@@ -980,6 +1150,9 @@
     { qhead:"Partnering up.", qsub:"Earn on every referral.", fields:[
       { name:"referralInterest", label:"Interested in referral commission for every client you send?", type:"radio", options:["Yes","Tell me more"] },
       { name:"referralTimeline", label:"How soon would you like to start referring clients?", type:"radio", options:["This week","This month","Just exploring"] }
+    ]},
+    { qhead:"Last one — about your clients.", qsub:"Helps us tailor the right offer for your buyers and tenants.", fields:[
+      { name:"customerPaymentPref", label:"What's the most preferred option by your customers?", type:"radio", options:["Full payment","Lease to own (installments)","Mixed — about 50/50","Not sure"] }
     ]}
   ];
 
@@ -1005,6 +1178,7 @@
         if (answers.category && BRANCHES[answers.category]) {
           buildFlowForCategory(answers.category);
           pos = Math.min(saved.pos || 1, flow.length - 1);
+          pos = skipToActive(pos, "forward");
         }
       }
     } catch(e){ /* ignore */ }
@@ -1049,6 +1223,8 @@
     shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
     clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
     star:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.8 5.8 21l1.6-7L2 9.5l7.1-.6L12 2z"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6l-6.4 6.4a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l6.4-6.4a4 4 0 0 0 5.6-5.6l-2.8 2.8-2.8-2.8 2.8-2.8z"/></svg>',
     whatsapp:'<svg viewBox="0 0 598.48 599.07" fill="none"><path d="M3.5 273.56l0 45.14c0,34.24 12.65,76.66 38.14,127.63 -16.34,64.6 -30.16,114.4 -41.64,149.43 2.33,0 3.5,1.17 3.5,3.31l145.34 -38.14 6.81 0c57.4,23.15 102.34,34.83 135.03,34.83l13.81 0c83.86,0 158.96,-35.99 225.11,-107.79 45.92,-59.73 68.88,-124.33 68.88,-193.79 0,-118.49 -59.73,-209.74 -179.58,-273.56 -38.33,-13.81 -71.99,-20.62 -100.78,-20.62l-30.74 0c-123.16,0 -214.41,69.27 -273.75,207.6 -6.81,35.99 -10.12,57.98 -10.12,65.96zm300.99 -225.11c104.48,0 181.72,55.45 231.92,166.55 9.14,27.63 13.62,56.42 13.62,86 0,2.33 -1.17,3.5 -3.31,3.5 0,2.53 0.97,3.89 3.31,3.89 0,75.69 -42.61,144.76 -127.63,207.6 -47.08,20.82 -87.55,31.33 -121.41,31.33 -38.72,0 -85.02,-12.84 -138.53,-38.33l-10.31 0 -66.15 17.12 -6.81 0 -6.81 -3.31c14.01,-52.14 21.01,-80.94 21.01,-86.78 -27.63,-49.61 -41.44,-87.75 -41.44,-113.82l0 -41.64c0,-81.33 47.28,-151.96 141.84,-211.49 37.94,-13.81 74.91,-20.62 110.71,-20.62zm-155.65 180.17c0,57.4 47.28,118.49 141.84,183.48 40.27,18.29 65.57,27.43 75.88,27.43l21.01 0c41.44,-9.92 62.26,-27.24 62.26,-51.95l0 -16.93c-1.17,-7.39 -24.13,-18.87 -69.07,-34.83l-6.81 0 -38.13 38.13c-47.67,-18.68 -84.64,-50.98 -111.29,-96.89l0 -3.5c16.34,-19.65 24.52,-33.47 24.52,-41.44 -15.95,-48.64 -29.77,-72.96 -41.64,-72.96l-10.12 0c-32.3,8.37 -48.45,31.52 -48.45,69.46z" fill="white"/></svg>'
   };
 
@@ -1147,21 +1323,52 @@
         });
         html += '</div>';
       }
+      if (LANDING.trustedBy) {
+        var tb = LANDING.trustedBy;
+        var all = [].concat(tb.featured || [], tb.secondary || []);
+        if (all.length) {
+          html += '<div class="trusted-by">';
+          html += '<div class="marquee"><div class="marquee-track">';
+          // Render twice for a seamless infinite loop
+          [0, 1].forEach(function(){
+            all.forEach(function(l){
+              html += '<span class="trusted-by-logo"><img src="'+esc(l.src)+'" alt="'+esc(l.alt)+'"></span>';
+            });
+          });
+          html += '</div></div>';
+          html += '</div>';
+        }
+      }
       LANDING.fields.forEach(function(f){ html += fieldHTML(f); });
+      html += warrantyHTML();
       html += '</div>';
       html += '</section>';
     }
     else if(step.type==="question"){
       var data = step.data;
       var cat = data.cat;
+      // Resolve dynamic qhead/qsub if the step declares a dynamic function
+      var displayData = data;
+      if (data.dynamic) {
+        var dyn = data.dynamic(answers);
+        displayData = {
+          qhead: (dyn && dyn.qhead !== undefined) ? dyn.qhead : data.qhead,
+          qsub: (dyn && dyn.qsub !== undefined) ? dyn.qsub : data.qsub
+        };
+      }
+      // Filter fields by per-field condition
+      var visibleFields = (data.fields || []).filter(function(f){ return !f.condition || f.condition(answers); });
       html += '<section class="'+screenClass+'">';
       html += '<div class="card">';
       if (cat || step.catIndex === 0) {
         html += '<div class="cat-pill">'+(ICONS.star)+' '+categoryLabel(answers.category)+'</div>';
       }
-      html += '<h2 class="qhead">'+data.qhead+'</h2>';
-      if (data.qsub) html += '<p class="qsub">'+esc(data.qsub)+'</p>';
-      data.fields.forEach(function(f){ html += fieldHTML(f); });
+      html += '<h2 class="qhead">'+displayData.qhead+'</h2>';
+      if (displayData.qsub) html += '<p class="qsub">'+esc(displayData.qsub)+'</p>';
+      visibleFields.forEach(function(f){ html += fieldHTML(f); });
+      if (data.note && data.note.type === "instalment") {
+        html += '<div class="instalment-note">'+ICONS.clock+' <span><b>Instalment payment available</b> — spread the cost over 3, 6 or 12 months. We’ll show you plans on WhatsApp.</span></div>';
+      }
       html += '</div>';
       html += '</section>';
     }
@@ -1175,6 +1382,7 @@
         html += '<div class="summary-row"><span class="k">'+esc(r.k)+'</span><span class="v">'+esc(r.v)+'</span></div>';
       });
       html += '</div>';
+      html += warrantyHTML();
       html += '</div>';
       html += '</section>';
     }
@@ -1284,7 +1492,7 @@
   function maybeAutoAdvance(name){
     var step = flow[pos];
     if (step.type !== "question") return;
-    var fields = step.data.fields;
+    var fields = (step.data.fields || []).filter(function(f){ return !f.condition || f.condition(answers); });
     var allDone = fields.every(function(f){
       if (f.name === name) return answers[f.name];
       if (f.required === false) return true;
@@ -1353,7 +1561,8 @@
 
   function currentRequiredMissing(){
     var step = flow[pos];
-    var fields = step.type==="landing" ? LANDING.fields : (step.type==="question" ? step.data.fields : (step.type==="review" ? [] : []));
+    var rawFields = step.type==="landing" ? LANDING.fields : (step.type==="question" ? (step.data.fields || []) : (step.type==="review" ? [] : []));
+    var fields = rawFields.filter(function(f){ return !f.condition || f.condition(answers); });
     var firstError = null;
     for (var i=0;i<fields.length;i++){
       var f = fields[i];
@@ -1382,7 +1591,10 @@
      ========================================================= */
   function updateNav(){
     var step = flow[pos];
-    backBtn.style.visibility = pos===0 ? "hidden" : "visible";
+    // On the first screen, hide the back button completely (display:none)
+    // so the Continue button can span the full footer width and be centered.
+    // Once the user advances, the back button reappears and Continue shrinks to share the row.
+    backBtn.style.display = pos===0 ? "none" : "flex";
     if(step.type==="final"){
       document.getElementById("nav").style.display = "none";
     } else {
@@ -1420,6 +1632,22 @@
     flow = built;
   }
 
+  function stepIsActive(step){
+    if (!step || step.type !== "question") return true;
+    var data = step.data || {};
+    return !data.condition || data.condition(answers);
+  }
+
+  function skipToActive(fromPos, dir){
+    var p = fromPos;
+    if (dir === "forward") {
+      while (p < flow.length - 1 && !stepIsActive(flow[p])) p++;
+    } else {
+      while (p > 0 && !stepIsActive(flow[p])) p--;
+    }
+    return p;
+  }
+
   function goNext(isAuto){
     // Cancel any pending auto-advance timer to prevent race conditions
     if (autoAdvanceTimer) {
@@ -1436,7 +1664,7 @@
     var step = flow[pos];
     if(step.type==="landing"){
       buildFlowForCategory(answers.category);
-      pos = 1;
+      pos = skipToActive(1, "forward");
       direction = "forward";
       renderScreen();
       pushHistory();
@@ -1453,7 +1681,7 @@
       return;
     }
     if(pos === flow.length - 1) return;
-    pos++;
+    pos = skipToActive(pos + 1, "forward");
     direction = "forward";
     renderScreen();
     pushHistory();
@@ -1466,7 +1694,7 @@
       autoAdvanceTimer = null;
     }
     if(pos<=0) return;
-    pos--;
+    pos = skipToActive(pos - 1, "back");
     direction = "back";
     renderScreen();
     pushHistory();
@@ -1551,6 +1779,7 @@
     "Washing machine": { w:500, h:1 },
     "Water pump": { w:750, h:1 },
     "TV / home theatre": { w:150, h:5 },
+    "Microwave": { w:1000, h:0.5 },
     "Electric iron": { w:1000, h:0.5 },
     "Phone & laptop charging": { w:100, h:4 },
     "Home office / PC setup": { w:300, h:8 },
@@ -1611,22 +1840,28 @@
       var est = calcHomeEstimate();
       rows.push({ k:"Est. daily usage", v:est.kwh + " kWh" });
       rows.push({ k:"Recommended tier", v:est.tier });
-      if (answers.budget) rows.push({ k:"Budget", v:answers.budget });
+      var appsA = answers.appliances || [];
+      if (answers.acType && appsA.indexOf("Air conditioner(s)") > -1) rows.push({ k:"AC type", v:answers.acType });
+      if (answers.acSize && appsA.indexOf("Air conditioner(s)") > -1) rows.push({ k:"AC size", v:answers.acSize });
+      if (answers.ironType && appsA.indexOf("Electric iron") > -1) rows.push({ k:"Iron type", v:answers.ironType });
+      if (answers.paymentPreference) rows.push({ k:"Payment preference", v:answers.paymentPreference });
       if (answers.timeline) rows.push({ k:"Timeline", v:answers.timeline });
     } else if (answers.category === "B") {
       var estB = calcBizEstimate();
       rows.push({ k:"Est. daily usage", v:estB.kwh + " kWh" });
       rows.push({ k:"Recommended tier", v:estB.tier });
-      if (answers.budget) rows.push({ k:"Budget", v:answers.budget });
+      if (answers.paymentPreference) rows.push({ k:"Payment preference", v:answers.paymentPreference });
       if (answers.timeline) rows.push({ k:"Timeline", v:answers.timeline });
     } else if (answers.category === "C") {
       if (answers.monthlyVolume) rows.push({ k:"Monthly volume", v:answers.monthlyVolume });
       if (answers.dealerInterest) rows.push({ k:"Dealer interest", v:answers.dealerInterest });
       if (answers.regions) rows.push({ k:"Regions", v:answers.regions.join(", ") });
+      if (answers.customerPaymentPref) rows.push({ k:"Customers' top pick", v:answers.customerPaymentPref });
     } else if (answers.category === "D") {
       if (answers.propertiesPerYear) rows.push({ k:"Properties/yr", v:answers.propertiesPerYear });
       if (answers.referralInterest) rows.push({ k:"Referral interest", v:answers.referralInterest });
       if (answers.areas) rows.push({ k:"Areas", v:answers.areas.join(", ") });
+      if (answers.customerPaymentPref) rows.push({ k:"Customers' top pick", v:answers.customerPaymentPref });
     }
     return rows;
   }
@@ -1656,6 +1891,7 @@
       branchFields.forEach(function(step){
           if (step.fields) {
               step.fields.forEach(function(f){
+                  if (f.condition && !f.condition(answers)) return; // skip hidden fields
                   var val = answers[f.name];
                   if (val !== undefined && val !== "") {
                       if (Array.isArray(val)) val = val.join(", ");
@@ -1722,6 +1958,24 @@
 
   function categoryLabel(cat){
     return { A:"Home solar", B:"Business solar", C:"Installer", D:"Realtor" }[cat] || (cat || "");
+  }
+
+  function warrantyHTML(){
+    var items = [
+      "Up to 25-year equipment warranty",
+      "Free site survey & installation",
+      "Lifetime after-sales support",
+      "Real engineers on call"
+    ];
+    var html = '<div class="warranty-block">';
+    html += '<p class="wb-title">'+ICONS.wrench+' Warranty & after-sales support</p>';
+    html += '<ul class="wb-items">';
+    items.forEach(function(t){
+      html += '<li>'+ICONS.check+' '+esc(t)+'</li>';
+    });
+    html += '</ul>';
+    html += '</div>';
+    return html;
   }
 
   /* =========================================================
