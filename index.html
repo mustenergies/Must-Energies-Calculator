@@ -2056,53 +2056,6 @@
   renderScreen();
 
 })();
-
-  const KEY = 'lead_uuid';
-
-function getLeadId() {
-  let id = localStorage.getItem(KEY);
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem(KEY, id);
-  }
-  return id;
-}
-
-async function saveLead({ step, complete = false, ...fields }) {
-  const { first_name, email, phone, category, answers,
-          recommended_tier, estimated_kwh, whatsapp_payload } = fields;
-
-  const { error } = await supabase.rpc('save_lead', {
-    p_uuid: getLeadId(),
-    p_first_name: first_name ?? null,
-    p_email: email ?? null,
-    p_phone: phone ?? null,
-    p_category: category ?? null,
-    p_answers: answers ?? {},
-    p_step: step,
-    p_complete: complete,
-    p_recommended_tier: recommended_tier ?? null,
-    p_estimated_kwh: estimated_kwh ?? null,
-    p_whatsapp_payload: whatsapp_payload ?? null,
-  });
-
-  if (error) console.error('Lead save failed', error);
-  return !error;
-}
-
-// Step 1: contact details, saved immediately
-await saveLead({ step: 1, first_name, phone, email });
-
-// Middle steps: just the answers for that step
-await saveLead({ step: 2, answers: { appliances: ['fridge', 'ac'] } });
-
-// Final step: mark complete, then reset so the next visitor/submission is a new row
-await saveLead({
-  step: 5, complete: true,
-  answers: { budget: '500k-1m' },
-  recommended_tier, estimated_kwh, whatsapp_payload,
-});
-localStorage.removeItem(KEY);
 </script>
 </body>
 </html>
