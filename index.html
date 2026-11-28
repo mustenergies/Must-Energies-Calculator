@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 
 <style>
   :root{
@@ -1003,10 +1003,10 @@
     window.__leadId = null;
   }
 
-  function saveLead(opts){
+    function saveLead(opts){
     if (!sb) return Promise.resolve(false);
+    if (!answers.phone && !answers.email) return Promise.resolve(false); // never save blank leads
     opts = opts || {};
-    // contact fields go in real columns; everything else goes in the answers JSON
     var rest = {};
     Object.keys(answers).forEach(function(k){
       if (["firstName","email","phone","category"].indexOf(k) === -1) rest[k] = answers[k];
@@ -1357,8 +1357,6 @@
      ========================================================= */
   function renderScreen(){
     var step = flow[pos];
-        // save progress after every completed step (step 1 = landing/contact details)
-    if (step.type !== "review") saveLead({ step: pos + 1 });
     var html = "";
     var screenClass = "screen active" + (direction==="back" ? " reverse" : "");
 
@@ -1713,6 +1711,7 @@
     }
     
     var step = flow[pos];
+    if (step.type !== "review" && step.type !== "final") saveLead({ step: pos + 1 });
     if(step.type==="landing"){
       buildFlowForCategory(answers.category);
       pos = skipToActive(1, "forward");
