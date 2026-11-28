@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
 <style>
   :root{
@@ -980,6 +981,54 @@
     "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
   ];
 
+    /* ---------- Supabase lead capture ---------- */
+  var SUPABASE_URL = "https://ljkvoegxscaqenyavauy.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_173GfdO_Cx9AO-XuuEpjOw_ZpUWoHyN";
+  var sb = null;
+  try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch(e){ console.error("Supabase init failed", e); }
+
+  var LEAD_KEY = "must_energies_lead_uuid";
+  function getLeadId(){
+    try {
+      var id = localStorage.getItem(LEAD_KEY);
+      if (!id) { id = crypto.randomUUID(); localStorage.setItem(LEAD_KEY, id); }
+      return id;
+    } catch(e){
+      if (!window.__leadId) window.__leadId = crypto.randomUUID();
+      return window.__leadId;
+    }
+  }
+  function clearLeadId(){
+    try { localStorage.removeItem(LEAD_KEY); } catch(e){}
+    window.__leadId = null;
+  }
+
+  function saveLead(opts){
+    if (!sb) return Promise.resolve(false);
+    opts = opts || {};
+    // contact fields go in real columns; everything else goes in the answers JSON
+    var rest = {};
+    Object.keys(answers).forEach(function(k){
+      if (["firstName","email","phone","category"].indexOf(k) === -1) rest[k] = answers[k];
+    });
+    return sb.rpc("save_lead", {
+      p_uuid: getLeadId(),
+      p_first_name: answers.firstName || null,
+      p_email: answers.email || null,
+      p_phone: answers.phone || null,
+      p_category: answers.category || null,
+      p_answers: rest,
+      p_step: opts.step || 1,
+      p_complete: !!opts.complete,
+      p_recommended_tier: opts.tier || null,
+      p_estimated_kwh: (opts.kwh !== undefined && opts.kwh !== null) ? Number(opts.kwh) : null,
+      p_whatsapp_payload: opts.payload || null
+    }).then(function(r){
+      if (r.error) console.error("Lead save failed", r.error);
+      return !r.error;
+    }).catch(function(e){ console.error("Lead save failed", e); return false; });
+  }
+
   /* =========================================================
      2. FORM SCHEMA (No typing required except for lead capture)
      ========================================================= */
@@ -1308,6 +1357,8 @@
      ========================================================= */
   function renderScreen(){
     var step = flow[pos];
+        // save progress after every completed step (step 1 = landing/contact details)
+    if (step.type !== "review") saveLead({ step: pos + 1 });
     var html = "";
     var screenClass = "screen active" + (direction==="back" ? " reverse" : "");
 
@@ -1928,6 +1979,15 @@
 
     var waMessage = buildWhatsAppPayload();
     var waLink = "https://wa.me/" + AGENT_WHATSAPP + "?text=" + encodeURIComponent(waMessage);
+        var est = answers.category === "A" ? calcHomeEstimate()
+            : answers.category === "B" ? calcBizEstimate() : null;
+    saveLead({
+      step: flow.length - 1,
+      complete: true,
+      tier: est ? est.tier : null,
+      kwh: est ? est.kwh : null,
+      payload: waMessage
+    }).then(clearLeadId);
 
     var finalStep = flow[flow.length-1];
     finalStep.headline = "Connecting you to Must Energies…";
